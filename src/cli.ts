@@ -78,6 +78,7 @@ async function main() {
     say(`\n${tail(path.join(folder, "new.log"))}\n`);
     process.exitCode = 1;
   }
+  if (before.code !== 0) say(`\nWith the old versions, "${args.join(" ")}" ended with:\n${tail(path.join(folder, "old.log"))}\n`);
   const pager = process.stdout.isTTY && text.split("\n").length > process.stdout.rows && spawnSync("less", ["-RFX"], { input: text, stdio: ["pipe", "inherit", "inherit"] });
   if (!pager || pager.error) process.stdout.write(text);
 }

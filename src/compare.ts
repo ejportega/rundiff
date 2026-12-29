@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { diffArrays } from "diff";
-import { codeLines, type Line, type Token } from "./lines.ts";
+import { codeLines, isMinified, type Line, type Token } from "./lines.ts";
 import type { Pair } from "./packages.ts";
 import type { Ran } from "./ran.ts";
 
@@ -160,8 +160,11 @@ function size({ before, after }: Pair) {
     if (/\.(node|wasm)$/.test(file) && !read(olds.get(file)).equals(read(news.get(file)))) hidden.push(file);
     if (!/\.[cm]?js$/.test(file)) continue;
     const tally = new Map<string, number>();
-    for (const l of read(news.get(file)).toString().split(/\r?\n/)) if (l.trim()) tally.set(l, (tally.get(l) ?? 0) + 1);
-    for (const l of read(olds.get(file)).toString().split(/\r?\n/)) if (l.trim()) tally.set(l, (tally.get(l) ?? 0) - 1);
+    const [x, y] = [read(olds.get(file)).toString(), read(news.get(file)).toString()];
+    if (x === y) continue;
+    const split = (code: string) => (isMinified(code) ? codeLines(code).map((l) => l.key) : code.split(/\r?\n/).filter((l) => l.trim()));
+    for (const l of split(y)) tally.set(l, (tally.get(l) ?? 0) + 1);
+    for (const l of split(x)) tally.set(l, (tally.get(l) ?? 0) - 1);
     for (const n of tally.values()) changed += Math.abs(n);
   }
   return { changed, hidden };

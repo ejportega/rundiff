@@ -4,6 +4,8 @@ export type Token = { text: string; start: number; end: number; quiet?: boolean 
 /** One line of code without its comments and spacing. `key` is what two lines are compared by. */
 export type Line = { number: number; text: string; key: string; tokens: Token[] };
 
+export const isMinified = (source: string) => source.length / source.split("\n").length > 200;
+
 const options = { ecmaVersion: "latest", allowReturnOutsideFunction: true, allowHashBang: true, allowAwaitOutsideFunction: true } as const;
 
 /**
@@ -13,7 +15,7 @@ const options = { ecmaVersion: "latest", allowReturnOutsideFunction: true, allow
 export function codeLines(source: string): Line[] {
   const found = tokenize(source);
   // Minified files hold everything on one line, so break them up at each statement.
-  const minified = source.length / (source.split("\n").length || 1) > 200;
+  const minified = isMinified(source);
   const lines: Line[] = [];
   let number = 1;
   let at = 0;
@@ -65,6 +67,7 @@ function isWiring(node: acorn.Statement | acorn.ModuleDeclaration): boolean {
   const ownRequire = (e: any): boolean => (e?.type === "MemberExpression" ? ownRequire(e.object) : e?.type === "CallExpression" && e.callee.name === "require" && own(e.arguments[0]));
   if (node.type === "ImportDeclaration" || node.type === "ExportAllDeclaration") return own(node.source);
   if (node.type === "ExportNamedDeclaration") return !node.declaration && (!node.source || own(node.source));
+  if (node.type === "ExportDefaultDeclaration") return node.declaration.type === "Identifier";
   if (node.type === "VariableDeclaration") return node.declarations.every((d) => ownRequire(d.init));
   if (node.type !== "ExpressionStatement" || node.expression.type !== "AssignmentExpression") return false;
   let value: any = node.expression;
