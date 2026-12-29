@@ -49,7 +49,7 @@ export function findProject(cwd: string, from?: string): Project {
   if (base && differs(base)) return done(base, main!);
   const previous = tryGit(root, "log", "-1", "--format=%H", "--", lock);
   const parent = previous && tryGit(root, "rev-parse", "--verify", `${previous}^`);
-  if (parent && differs(parent)) return done(parent, `before ${tryGit(root, "log", "-1", "--format=%h %s", previous)}`);
+  if (parent && differs(parent)) return done(parent, `the commit before "${tryGit(root, "log", "-1", "--format=%s", previous)}"`);
   throw new Stop(`${lock} has not changed. Update a dependency first, or name an older commit with --from.`);
 }
 

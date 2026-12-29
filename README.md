@@ -56,7 +56,7 @@ It also shows new install scripts, changes in how a package is loaded, and wheth
 | | |
 |---|---|
 | `npx rundiff npm test` | after an update, or on a Dependabot or Renovate branch |
-| `npx rundiff node server.js` | any command that runs on Node. Use the app, stop it with Ctrl-C, then do the same for the old versions |
+| `npx rundiff node server.js` | any command that runs on Node. Use the app, stop it with Ctrl-C, then do the same once more |
 | `npx rundiff --from v1.4.0 npm test` | compare with an older commit or tag |
 | `npx rundiff --md npm test` | Markdown, for a pull request |
 

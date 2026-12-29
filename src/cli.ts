@@ -52,7 +52,7 @@ async function main() {
   const record = async (name: string, cwd: string) => {
     const env = { NODE_V8_COVERAGE: path.join(folder, name), NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require ${JSON.stringify(hook)}`.trim() };
     fs.mkdirSync(env.NODE_V8_COVERAGE);
-    say(`Running "${args.join(" ")}" with the ${name} versions…`);
+    say(`Running "${args.join(" ")}" with the ${name} versions… (Ctrl-C ends it)`);
     const code = await run(args, cwd, path.join(folder, `${name}.log`), env);
     return { code, ran: whatRan(env.NODE_V8_COVERAGE, name === "old" ? olds : news) };
   };
