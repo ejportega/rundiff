@@ -1,0 +1,26 @@
+{
+  "name": "rundiff",
+  "version": "0.0.1",
+  "description": "Updated your dependencies? See only the changed lines your project really runs.",
+  "type": "module",
+  "bin": {
+    "rundiff": "dist/cli.js"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "author": "Enrique Jose Ortega",
+  "scripts": {
+    "build": "rm -rf dist && bun build src/cli.ts --target=node --outfile=dist/cli.js && cp src/hook.cjs dist/hook.cjs",
+    "check": "tsc",
+    "test": "bun run build && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "acorn": "^8.19.2",
+    "diff": "^10.0.1",
+    "typescript": "^7.1.2"
+  }
+}
