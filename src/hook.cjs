@@ -6,6 +6,8 @@ if (process.env.NODE_V8_COVERAGE && isMainThread) {
     const save = () => {
       try {
         require("node:v8").takeCoverage();
+        // Node names these files by the millisecond. Without a pause, the next one can replace this one.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
       } catch {}
       process.removeListener(signal, save);
       // Nobody else handles the signal, so let it do what it always does.
